@@ -1,17 +1,1590 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><title>バスケットボール スコアシート</title>
-<style>
-:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#0f172a;background:#f1f5f9}*{box-sizing:border-box}body{margin:0;padding:0 0 env(safe-area-inset-bottom)}header{position:sticky;top:0;z-index:5;background:#0f172a;color:white;padding:10px 12px;box-shadow:0 2px 6px #0003}h1{font-size:16px;margin:0}.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}button,input{font:inherit}button{border:0;border-radius:10px;padding:10px;background:#e2e8f0;color:#0f172a;font-weight:700;touch-action:manipulation}button:active{transform:scale(.97)}.tab{padding:9px 3px;font-size:12px;background:#1e293b;color:#cbd5e1}.tab.active{background:#f97316;color:white}.wrap{max-width:760px;margin:auto;padding:10px}.panel{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0000000c}.board{background:#0f172a;color:white;border:0;text-align:center}.scoreline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.teamname{font-size:13px;font-weight:700;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.score{font-size:48px;line-height:1.1;font-weight:900}.a{color:#fb923c}.b{color:#38bdf8}.quarter{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.quarter button{padding:7px 10px;background:#334155;color:white}.quarter button.active{background:white;color:#0f172a}.actions,.twocol{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}.blue{background:#0284c7;color:white}.orange{background:#f97316;color:white}.green{background:#059669;color:white}.red{background:#e11d48;color:white}.gray{background:#334155;color:white}.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side button.activeA{background:#f97316;color:white}.side button.activeB{background:#0284c7;color:white}.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.player{border:2px solid #e2e8f0;background:white;text-align:left;padding:9px}.player.on{border-color:#10b981;background:#ecfdf5}.player strong{font-size:19px}.muted{color:#64748b;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.list{display:grid;gap:5px}.event{padding:7px;background:#f8fafc;border-radius:8px;font-size:13px}.form{display:grid;gap:8px}.form input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px}.hidden{display:none!important}.modal{position:fixed;inset:0;z-index:10;background:#0008;display:flex;align-items:center;justify-content:center;padding:12px}.dialog{width:min(420px,100%);background:white;border-radius:18px;padding:14px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.sheet{font-size:13px}.sheet table{width:100%;border-collapse:collapse}.sheet td,.sheet th{border:1px solid #111;padding:5px;text-align:center}.sheet h2{text-align:center}.tip{font-size:12px;color:#475569}.danger{color:#be123c}.safe{color:#059669}@media(min-width:560px){.players{grid-template-columns:repeat(3,1fr)}.actions{grid-template-columns:repeat(5,1fr)}}@media print{header,.no-print{display:none!important}body,.wrap{background:white;padding:0;margin:0}.panel{border:0;box-shadow:none;padding:0}.sheet{font-size:12px}}
-</style></head>
-<body><header><div class="bar"><h1>🏀 公式スコアシート</h1><span id="save" class="safe" style="font-size:11px">保存済</span></div><nav class="tabs"><button class="tab active" data-tab="input">入力</button><button class="tab" data-tab="sheet">スコアシート</button><button class="tab" data-tab="settings">チーム設定</button></nav></header>
-<main class="wrap"><section id="input"><div class="panel board"><div class="scoreline"><div><div id="nameA" class="teamname">チームA</div><div id="scoreA" class="score a">0</div><small>F <span id="foulA">0</span></small></div><div><div class="muted" style="color:#94a3b8">クォーター</div><div class="quarter" id="quarters"></div></div><div><div id="nameB" class="teamname">チームB</div><div id="scoreB" class="score b">0</div><small>F <span id="foulB">0</span></small></div></div><div class="actions"><button id="toA" class="gray">A TO</button><button id="toB" class="gray">B TO</button><button id="undo" class="orange">↩ 取り消し</button><button id="finish" class="green">試合終了</button><button id="reset" class="red">リセット</button></div></div><div class="side"><button id="sideA">A: チームA</button><button id="sideB">B: チームB</button></div><div class="panel"><div class="row"><b id="playersTitle">選手をタップして記録</b><button id="sub">交代モード OFF</button></div><p class="muted">出場選手をタップして得点・ファウルを入力。交代モードで出場状態を変更できます。</p><div id="players" class="players"></div><button id="addPlayer" class="orange" style="margin-top:8px">＋ 選手を追加</button></div><div class="panel"><div class="row"><b>ベンチ・コーチファウル</b><div><button data-bench="C">コーチ C</button> <button data-bench="B">ベンチ B</button></div></div></div><div class="panel"><b>試合ログ（最新15件）</b><div id="log" class="list" style="margin-top:8px"></div></div></section>
-<section id="sheet" class="hidden"><div class="panel no-print row"><button id="print" class="green">印刷 / PDF保存</button><button id="image" class="blue">画像として保存</button></div><div id="sheetContent" class="panel sheet"></div></section>
-<section id="settings" class="hidden"><div class="panel"><h3>チーム・選手設定</h3><div class="form"><label>チームA<input id="teamNameA" maxlength="40"></label><label>チームB<input id="teamNameB" maxlength="40"></label><label>選手（チームA）<textarea id="rosterA" rows="6" placeholder="背番号,選手名 を1行ずつ\n4,選手A"></textarea></label><label>選手（チームB）<textarea id="rosterB" rows="6" placeholder="背番号,選手名 を1行ずつ"></textarea></label><button id="saveSettings" class="orange">設定を保存</button></div></div><div class="panel"><b>この端末に保存されます</b><p class="tip">データはブラウザー内に保存されます。ブラウザーのデータを消去すると記録も消えるため、試合後にスコアシートを印刷または保存してください。</p><button id="install" class="blue hidden">ホーム画面に追加</button><p class="tip">iPhoneはSafariの共有ボタンから「ホーム画面に追加」を選んでください。</p></div></section></main>
-<div id="modal" class="modal hidden"><div class="dialog"><div class="row"><b id="modalTitle">選手</b><button id="close">閉じる</button></div><p>得点</p><div class="choices"><button data-points="1">+1点</button><button data-points="2">+2点</button><button data-points="3">+3点</button></div><p>ファウル</p><div class="choices"><button data-foul="P">P</button><button data-foul="T">T</button><button data-foul="U">U</button></div><div class="twocol" style="margin-top:10px"><button id="toggleOn">出場状態を切替</button><button id="cancel">キャンセル</button></div></div></div>
-<script>
-const KEY='bball_scoresheet_pwa_v1';const fresh=()=>({quarter:'1Q',side:'A',names:{A:'チームA',B:'チームB'},players:{A:[{num:'4',name:'選手1',on:true},{num:'5',name:'選手2',on:true},{num:'6',name:'選手3',on:true},{num:'7',name:'選手4',on:true},{num:'8',name:'選手5',on:true}],B:[{num:'4',name:'選手1',on:true},{num:'5',name:'選手2',on:true},{num:'6',name:'選手3',on:true},{num:'7',name:'選手4',on:true},{num:'8',name:'選手5',on:true}]},events:[],finished:false});let s;try{s={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{s=fresh()}let chosen=null,sub=false,deferred=null;const $=id=>document.getElementById(id);function save(){localStorage.setItem(KEY,JSON.stringify(s));$('save').textContent='保存済'}function sum(side,type){return s.events.filter(e=>e.side===side&&e.type===type).reduce((a,e)=>a+(e.points||1),0)}function render(){ $('nameA').textContent=s.names.A;$('nameB').textContent=s.names.B;$('scoreA').textContent=sum('A','score');$('scoreB').textContent=sum('B','score');$('foulA').textContent=s.events.filter(e=>e.side==='A'&&e.type==='foul'&&e.q===s.quarter).length;$('foulB').textContent=s.events.filter(e=>e.side==='B'&&e.type==='foul'&&e.q===s.quarter).length;$('quarters').innerHTML=['1Q','2Q','3Q','4Q','OT'].map(q=>`<button class="${q===s.quarter?'active':''}" data-q="${q}">${q}</button>`).join('');$('sideA').textContent='A: '+s.names.A;$('sideB').textContent='B: '+s.names.B;$('sideA').className=s.side==='A'?'activeA':'';$('sideB').className=s.side==='B'?'activeB':'';$('playersTitle').textContent=s.names[s.side]+' の選手';$('players').innerHTML=s.players[s.side].map((p,i)=>`<button class="player ${p.on?'on':''}" data-player="${i}"><strong>#${esc(p.num)}</strong><br>${esc(p.name)}<br><small>${sum(s.side,'score')?s.events.filter(e=>e.type==='score'&&e.side===s.side&&e.num===p.num).reduce((x,e)=>x+e.points,0):0}点 ・ F:${s.events.filter(e=>e.type==='foul'&&e.side===s.side&&e.num===p.num).length}</small></button>`).join('');for(const side of ['A','B'])$(`to${side}`).textContent=`⏱ ${side} TO (${s.events.filter(e=>e.type==='timeout'&&e.side===side).length})`;$('log').innerHTML=s.events.slice(-15).reverse().map(e=>`<div class="event">${e.q}　${e.side}　${e.type==='score'?`#${esc(e.num)} +${e.points}点`:e.type==='foul'?`#${esc(e.num||'ベンチ')} ファウル ${e.kind}`:`タイムアウト ${e.minute||''}分`}</div>`).join('')||'<div class="muted">まだ記録がありません</div>';renderSheet();$('teamNameA').value=s.names.A;$('teamNameB').value=s.names.B;$('rosterA').value=s.players.A.map(p=>`${p.num},${p.name}`).join('\n');$('rosterB').value=s.players.B.map(p=>`${p.num},${p.name}`).join('\n')}
-function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderSheet(){const totals=['A','B'].map(side=>sum(side,'score'));$('sheetContent').innerHTML=`<h2>バスケットボール スコアシート</h2><p style="text-align:center">${esc(s.names.A)}　${totals[0]} - ${totals[1]}　${esc(s.names.B)}</p><table><thead><tr><th>チーム</th><th>背番号</th><th>選手名</th><th>得点</th><th>ファウル</th></tr></thead><tbody>${['A','B'].flatMap(side=>s.players[side].map(p=>`<tr><td>${side}</td><td>${esc(p.num)}</td><td style="text-align:left">${esc(p.name)}</td><td>${s.events.filter(e=>e.side===side&&e.type==='score'&&e.num===p.num).reduce((a,e)=>a+e.points,0)}</td><td>${s.events.filter(e=>e.side===side&&e.type==='foul'&&e.num===p.num).length}</td></tr>`)).join('')}</tbody></table><h3>クォーター別得点</h3><table><tr><th>Q</th>${['1Q','2Q','3Q','4Q','OT'].map(q=>`<th>${q}</th>`).join('')}<th>合計</th></tr>${['A','B'].map(side=>`<tr><td>${esc(s.names[side])}</td>${['1Q','2Q','3Q','4Q','OT'].map(q=>`<td>${s.events.filter(e=>e.side===side&&e.type==='score'&&e.q===q).reduce((a,e)=>a+e.points,0)}</td>`).join('')}<td>${sum(side,'score')}</td></tr>`).join('')}</table><p>試合${s.finished?'終了':'進行中'} ・ タイムアウト A ${s.events.filter(e=>e.type==='timeout'&&e.side==='A').length} / B ${s.events.filter(e=>e.type==='timeout'&&e.side==='B').length}</p>`}
-function record(type,data={}){s.events.push({type,side:s.side,q:s.quarter,at:Date.now(),...data});save();render()}function close(){ $('modal').classList.add('hidden');chosen=null}document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['input','sheet','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});$('quarters').onclick=e=>{if(e.target.dataset.q){s.quarter=e.target.dataset.q;save();render()}};$('sideA').onclick=()=>{s.side='A';render()};$('sideB').onclick=()=>{s.side='B';render()};$('players').onclick=e=>{const b=e.target.closest('[data-player]');if(!b)return;const p=s.players[s.side][+b.dataset.player];if(sub){p.on=!p.on;save();render();return}chosen=p;$('modalTitle').textContent=`チーム${s.side} #${p.num} ${p.name}`;$('modal').classList.remove('hidden')};$('close').onclick=$('cancel').onclick=close;document.querySelectorAll('[data-points]').forEach(b=>b.onclick=()=>{if(chosen)record('score',{num:chosen.num,points:+b.dataset.points});close()});document.querySelectorAll('[data-foul]').forEach(b=>b.onclick=()=>{if(chosen)record('foul',{num:chosen.num,kind:b.dataset.foul});close()});$('toggleOn').onclick=()=>{if(chosen){chosen.on=!chosen.on;save();render()}close()};$('sub').onclick=()=>{sub=!sub;$('sub').textContent='交代モード '+(sub?'ON':'OFF');$('sub').className=sub?'green':''};document.querySelectorAll('[data-bench]').forEach(b=>b.onclick=()=>record('foul',{num:'ベンチ',kind:b.dataset.bench}));['A','B'].forEach(side=>$(`to${side}`).onclick=()=>{const m=prompt('経過時間（分）を入力してください','5');if(m!==null)record('timeout',{side,minute:m})});$('undo').onclick=()=>{if(s.events.length){s.events.pop();save();render()}};$('finish').onclick=()=>{s.finished=true;save();render();document.querySelector('[data-tab="sheet"]').click()};$('reset').onclick=()=>{if(confirm('試合記録を消去しますか？')){s.events=[];s.finished=false;s.quarter='1Q';save();render()}};$('addPlayer').onclick=()=>{const num=prompt('背番号');if(num===null)return;const name=prompt('選手名','選手'+num);s.players[s.side].push({num,name:name||('選手'+num),on:false});save();render()};$('saveSettings').onclick=()=>{s.names={A:$('teamNameA').value.trim()||'チームA',B:$('teamNameB').value.trim()||'チームB'};for(const side of ['A','B'])s.players[side]=$(side==='A'?'rosterA':'rosterB').value.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{const [num,...name]=line.split(',');return{num:num.trim(),name:name.join(',').trim()||'選手'+num.trim(),on:false}});save();render();alert('設定を保存しました')};$('print').onclick=()=>window.print();$('image').onclick=async()=>{try{const blob=new Blob([$('sheetContent').outerHTML],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scoresheet.html';a.click();URL.revokeObjectURL(a.href)}catch(e){alert('保存できませんでした')}};let promptInstall;$('install').onclick=async()=>{if(promptInstall){promptInstall.prompt();await promptInstall.userChoice;promptInstall=null;$('install').classList.add('hidden')}};window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e;$('install').classList.remove('hidden')});if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.error('Service worker registration failed',e)));render();
-</script></body></html>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>バスケットボール公式スコアシート</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tap-btn {
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.96);
+    }
+    .sheet-paper {
+      width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+      color: #000000;
+      margin: 0 auto;
+      padding: 16px 18px;
+      box-sizing: border-box;
+      transform-origin: top left;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+    .sheet-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .sheet-table th, .sheet-table td {
+      border: 1px solid #000;
+      padding: 1px 2px;
+      line-height: 1.1;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .foul-unused-line {
+      width: 100%;
+      height: 1.5px;
+      background-color: #000;
+    }
+    .diag-unused {
+      position: relative;
+      overflow: hidden;
+    }
+    .diag-unused::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -20%;
+      width: 140%;
+      height: 1px;
+      background: #000;
+      transform: rotate(32deg);
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 5mm;
+      }
+      body {
+        background: #fff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #sheet-scroll-container {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .sheet-paper {
+        transform: none !important;
+        width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="no-print bg-[#0f172a] text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">🏀</span>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight">公式スコアシート</h1>
+      </div>
+      <span id="save-status" class="text-[11px] font-bold text-emerald-400">自動保存済</span>
+    </div>
+    <!-- タブ -->
+    <div class="max-w-5xl mx-auto px-3 pb-2 grid grid-cols-3 gap-1.5">
+      <button id="tab-btn-input" onclick="switchTab('input')" class="tap-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#f97316] text-white shadow">入力</button>
+      <button id="tab-btn-sheet" onclick="switchTab('sheet')" class="tap-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700">公式シート</button>
+      <button id="tab-btn-settings" onclick="switchTab('settings')" class="tap-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700">試合・選手設定</button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-2 sm:px-3 py-3 space-y-3">
+
+    <!-- 入力タブ -->
+    <section id="view-input" class="space-y-3">
+      <!-- スコアボード -->
+      <div class="bg-[#0f172a] text-white rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
+        <div class="grid grid-cols-3 items-center text-center gap-2">
+          <div>
+            <div id="sb-name-a" class="text-xs sm:text-sm font-bold text-slate-300 truncate">未選択</div>
+            <div id="sb-score-a" class="text-4xl sm:text-5xl font-black text-[#f97316] leading-tight">0</div>
+            <div class="inline-flex items-center gap-1 mt-1 bg-slate-800 px-2 py-0.5 rounded-lg text-[11px] font-bold">
+              F: <span id="sb-foul-a" class="text-white">0</span>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-400">クォーター</div>
+            <div class="flex flex-wrap justify-center gap-1">
+              <button onclick="setQuarter('1Q')" data-q="1Q" class="q-btn tap-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-900">1Q</button>
+              <button onclick="setQuarter('2Q')" data-q="2Q" class="q-btn tap-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300">2Q</button>
+              <button onclick="setQuarter('3Q')" data-q="3Q" class="q-btn tap-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300">3Q</button>
+              <button onclick="setQuarter('4Q')" data-q="4Q" class="q-btn tap-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300">4Q</button>
+              <button onclick="setQuarter('OT')" data-q="OT" class="q-btn tap-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300">OT</button>
+            </div>
+          </div>
+          <div>
+            <div id="sb-name-b" class="text-xs sm:text-sm font-bold text-slate-300 truncate">未選択</div>
+            <div id="sb-score-b" class="text-4xl sm:text-5xl font-black text-[#38bdf8] leading-tight">0</div>
+            <div class="inline-flex items-center gap-1 mt-1 bg-slate-800 px-2 py-0.5 rounded-lg text-[11px] font-bold">
+              F: <span id="sb-foul-b" class="text-white">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+          <button onclick="openTimeoutModal('A')" id="btn-to-a" class="tap-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold">⏱ A TO (0)</button>
+          <button onclick="openTimeoutModal('B')" id="btn-to-b" class="tap-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold">⏱ B TO (0)</button>
+          <button onclick="undoLastAction()" class="tap-btn py-2 px-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">↩ 元に戻す</button>
+          <button onclick="finishGame()" class="tap-btn py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">🏁 試合終了</button>
+          <button onclick="openConfirmModal('reset')" class="tap-btn col-span-2 sm:col-span-1 py-2 px-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">🔄 リセット</button>
+        </div>
+      </div>
+
+      <!-- チーム切替 -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="side-btn-a" onclick="setActiveSide('A')" class="tap-btn py-2.5 px-3 rounded-xl font-extrabold text-sm bg-[#f97316] text-white shadow truncate">A: 未選択</button>
+        <button id="side-btn-b" onclick="setActiveSide('B')" class="tap-btn py-2.5 px-3 rounded-xl font-extrabold text-sm bg-white text-slate-700 border border-slate-200 truncate">B: 未選択</button>
+      </div>
+
+      <!-- 選手一覧 -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 id="players-heading" class="text-sm font-extrabold text-slate-800">選手をタップして記録</h2>
+            <span id="oncourt-counter" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">出場 0 / 5</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="sub-mode-btn" onclick="toggleSubMode()" class="tap-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-slate-300 bg-white text-slate-700">🔄 交代モード: OFF</button>
+            <span class="hidden sm:inline text-[11px] font-bold text-slate-400">●=出場 / F=ファウル</span>
+          </div>
+        </div>
+        <div id="players-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- ベンチ・コーチファウル -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-slate-700">ベンチ・コーチファウル</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="recordBenchFoul('C')" class="tap-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold">コーチ (C)</button>
+          <button onclick="recordBenchFoul('B')" class="tap-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold">ベンチ/AC (B)</button>
+          <button onclick="recordBenchFoul('M')" class="tap-btn px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold">マンツーマン (M)</button>
+        </div>
+      </div>
+
+      <!-- 試合ログ -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 space-y-2">
+        <h3 class="text-xs font-extrabold text-slate-700">試合ログ（最新15件）</h3>
+        <div id="game-log" class="space-y-1 max-h-56 overflow-y-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 公式シートタブ -->
+    <section id="view-sheet" class="hidden space-y-3">
+      <div class="no-print bg-white rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="mode-btn-general" onclick="setSheetMode('general')" class="tap-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0f172a] text-white">一般用 (JBA)</button>
+          <button id="mode-btn-mini" onclick="setSheetMode('mini')" class="tap-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200">ミニバス (U-12)</button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
+          <button onclick="changeSheetZoom(-0.1)" class="tap-btn px-2 py-1 rounded bg-white text-xs font-extrabold border border-slate-200">－</button>
+          <button onclick="fitSheetToWidth()" class="tap-btn px-2 py-1 rounded bg-white text-[11px] font-bold border border-slate-200">画面幅</button>
+          <button onclick="setSheetZoom(1)" class="tap-btn px-2 py-1 rounded bg-white text-[11px] font-bold border border-slate-200">100%</button>
+          <button onclick="changeSheetZoom(0.1)" class="tap-btn px-2 py-1 rounded bg-white text-xs font-extrabold border border-slate-200">＋</button>
+          <span id="zoom-label" class="text-[11px] font-bold text-slate-600 px-1">100%</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="saveSheetAsImage()" id="save-img-btn" class="tap-btn px-3.5 py-1.5 rounded-lg bg-[#0284c7] hover:bg-sky-500 text-white text-xs font-extrabold shadow">📷 画像保存</button>
+          <button onclick="window.print()" class="tap-btn px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow">🖨 印刷 / PDF保存</button>
+        </div>
+      </div>
+
+      <div id="sheet-scroll-container" class="bg-white rounded-2xl p-2 sm:p-4 shadow-sm border border-slate-200 overflow-auto">
+        <div id="official-sheet-content" class="sheet-paper"></div>
+      </div>
+    </section>
+
+    <!-- 試合・選手設定タブ -->
+    <section id="view-settings" class="hidden space-y-3">
+      <!-- 対戦カード選択 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <h2 class="text-sm font-extrabold text-slate-800">対戦カード選択</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#f97316] mb-1">チームA（白・上段）</label>
+            <select id="select-team-a" onchange="selectMatchTeam('A', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#0284c7] mb-1">チームB（濃・下段）</label>
+            <select id="select-team-b" onchange="selectMatchTeam('B', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 登録チーム一覧 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-slate-800">登録チーム管理</h2>
+          <button onclick="openTeamEditor(null)" class="tap-btn px-3 py-1.5 rounded-xl bg-[#f97316] hover:bg-orange-500 text-white text-xs font-extrabold shadow">＋ 新しいチームを登録</button>
+        </div>
+        <div id="team-list-container" class="space-y-2"></div>
+      </div>
+
+      <!-- 試合基本情報 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <h2 class="text-sm font-extrabold text-slate-800">試合情報・審判・オフィシャル</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
+          <div><label class="font-bold text-slate-600">大会名</label><input id="meta-tournament" oninput="updateMeta('tournament', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">日付</label><input id="meta-date" type="date" oninput="updateMeta('date', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">開始時間</label><input id="meta-time" oninput="updateMeta('time', this.value)" placeholder="10:00" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">会場</label><input id="meta-venue" oninput="updateMeta('venue', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">Game No.</label><input id="meta-gameNo" oninput="updateMeta('gameNo', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">終了時間</label><input id="meta-endTime" oninput="updateMeta('endTime', this.value)" placeholder="11:30" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">クルーチーフ</label><input id="meta-crewChief" oninput="updateMeta('crewChief', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">アンパイア（1st）</label><input id="meta-umpire1" oninput="updateMeta('umpire1', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">2nd アンパイア</label><input id="meta-umpire2" oninput="updateMeta('umpire2', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">スコアラー</label><input id="meta-scorer" oninput="updateMeta('scorer', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">A.スコアラー</label><input id="meta-aScorer" oninput="updateMeta('aScorer', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">タイマー</label><input id="meta-timer" oninput="updateMeta('timer', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+          <div><label class="font-bold text-slate-600">ショットクロック</label><input id="meta-shotClock" oninput="updateMeta('shotClock', this.value)" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-300"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 選手記録モーダル -->
+  <div id="action-modal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="modal-player-num" class="text-2xl font-black text-[#f97316]">#4</span>
+          <span id="modal-player-name" class="text-sm font-extrabold text-slate-800">選手名</span>
+        </div>
+        <button onclick="closeActionModal()" class="tap-btn p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 text-lg font-bold">✕</button>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-bold text-slate-500 mb-1.5">得点を記録</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="recordPlayerScore(1)" class="tap-btn py-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-emerald-700 font-black">+1P<div class="text-[10px] font-bold">FT</div></button>
+          <button onclick="recordPlayerScore(2)" class="tap-btn py-3 rounded-2xl border-2 border-orange-200 bg-orange-50 text-[#f97316] font-black">+2P<div class="text-[10px] font-bold">FG</div></button>
+          <button onclick="recordPlayerScore(3)" class="tap-btn py-3 rounded-2xl border-2 border-sky-200 bg-sky-50 text-[#0284c7] font-black">+3P<div class="text-[10px] font-bold">3FG</div></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold text-slate-500">ファウルを記録</span>
+          <select id="foul-ft-select" class="text-[11px] font-bold border border-slate-300 rounded-lg px-2 py-0.5 bg-white">
+            <option value="">FTなし</option>
+            <option value="1">FT 1本</option>
+            <option value="2">FT 2本</option>
+            <option value="3">FT 3本</option>
+            <option value="C">相殺 (C)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button onclick="recordPlayerFoul('P')" class="tap-btn py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-black text-sm">P</button>
+          <button onclick="recordPlayerFoul('T')" class="tap-btn py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 font-black text-sm">T</button>
+          <button onclick="recordPlayerFoul('U')" class="tap-btn py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 font-black text-sm">U</button>
+          <button onclick="recordPlayerFoul('D')" class="tap-btn py-2.5 rounded-xl bg-slate-900 text-white font-black text-sm">D</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="text-xs font-bold text-slate-700">スターティング5（先発）</span>
+        <button id="modal-starter-btn" onclick="toggleStarterPlayer()" class="tap-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border"></button>
+      </div>
+      <div class="flex items-center justify-between p-2 rounded-xl bg-emerald-50/70 border border-emerald-200">
+        <span class="text-xs font-bold text-emerald-900">現在の出場状態</span>
+        <button id="modal-oncourt-btn" onclick="toggleOnCourtPlayer()" class="tap-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border"></button>
+      </div>
+
+      <button onclick="closeActionModal()" class="tap-btn w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">キャンセル</button>
+    </div>
+  </div>
+
+  <!-- タイムアウト入力モーダル -->
+  <div id="timeout-modal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-4 shadow-2xl space-y-3">
+      <h3 id="timeout-modal-title" class="text-sm font-extrabold text-slate-800">タイムアウトを記録</h3>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">経過時間（分単位・例: 6）</label>
+        <input id="timeout-minute-input" type="number" min="1" max="10" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-lg font-black">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeTimeoutModal()" class="tap-btn py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">キャンセル</button>
+        <button onclick="confirmTimeout()" class="tap-btn py-2.5 rounded-xl bg-[#f97316] text-white text-xs font-extrabold">記録する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- チーム登録・編集モーダル -->
+  <div id="team-editor-modal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="team-editor-title" class="text-base font-extrabold text-slate-800">チームを登録</h3>
+        <button onclick="closeTeamEditor()" class="tap-btn p-1 rounded-lg text-slate-400 hover:bg-slate-100 text-lg font-bold">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">チーム名</label>
+          <input id="edit-team-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" placeholder="例: 沖縄バスケットボールクラブ">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">コーチ氏名</label><input id="edit-coach-name" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs"></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">コーチ ライセンスNo.</label><input id="edit-coach-lic" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs"></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">A.コーチ氏名</label><input id="edit-acoach-name" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs"></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">A.コーチ ライセンスNo.</label><input id="edit-acoach-lic" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs"></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-600">選手一覧（背番号 / 氏名 / ライセンスNo.）</span>
+            <button onclick="addEditorPlayerRow()" class="tap-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">＋ 選手を追加</button>
+          </div>
+          <div id="edit-players-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeTeamEditor()" class="tap-btn py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">キャンセル</button>
+        <button onclick="saveTeamEditor()" class="tap-btn py-2.5 rounded-xl bg-[#f97316] text-white text-xs font-extrabold">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認モーダル -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-4 shadow-2xl space-y-3">
+      <h3 id="confirm-title" class="text-sm font-extrabold text-slate-800">確認</h3>
+      <p id="confirm-msg" class="text-xs text-slate-600"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeConfirmModal()" class="tap-btn py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">キャンセル</button>
+        <button id="confirm-ok-btn" class="tap-btn py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="no-print hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'bball_official_scoresheet_v5';
+    let state = null;
+    let selectedPlayer = null;
+    let pendingTimeoutSide = null;
+    let editingTeamId = null;
+    let editorPlayers = [];
+    let isSubMode = false;
+    let sheetZoom = 1;
+    let toastTimer = null;
+
+    function createDefaultState() {
+      return {
+        teams: [],
+        matchTeamIdA: null,
+        matchTeamIdB: null,
+        quarter: '1Q',
+        activeSide: 'A',
+        sheetMode: 'general',
+        finished: false,
+        events: [],
+        starters: { A: [], B: [] },
+        onCourt: { A: [], B: [] },
+        meta: {
+          tournament: '', date: '', time: '', venue: '', gameNo: '', endTime: '',
+          crewChief: '', umpire1: '', umpire2: '', scorer: '', aScorer: '', timer: '', shotClock: ''
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(createDefaultState(), parsed);
+          if (!state.starters) state.starters = { A: [], B: [] };
+          if (!state.onCourt) state.onCourt = { A: [], B: [] };
+          if (!state.meta) state.meta = createDefaultState().meta;
+        } else {
+          state = createDefaultState();
+        }
+      } catch (e) {
+        state = createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const el = document.getElementById('save-status');
+        if (el) el.textContent = '自動保存済';
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function getTeamBySide(side) {
+      const id = side === 'A' ? state.matchTeamIdA : state.matchTeamIdB;
+      return state.teams.find(t => t.id === id) || null;
+    }
+
+    function getScoreBySide(side) {
+      return state.events.filter(e => e.type === 'score' && e.side === side).reduce((s, e) => s + e.points, 0);
+    }
+
+    function getTeamFoulCount(side, quarter) {
+      return state.events.filter(e => e.type === 'foul' && e.side === side && e.quarter === quarter && !e.isBench && e.countsAsTeamFoul !== false).length;
+    }
+
+    function getPlayerStats(side, num) {
+      const points = state.events.filter(e => e.type === 'score' && e.side === side && e.num === num).reduce((s, e) => s + e.points, 0);
+      const fouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.num === num && !e.isBench);
+      return { points, fouls };
+    }
+
+    function getQuarterScore(side, q) {
+      return state.events.filter(e => e.type === 'score' && e.side === side && e.quarter === q).reduce((s, e) => s + e.points, 0);
+    }
+
+    function switchTab(tab) {
+      ['input', 'sheet', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.className = 'tap-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#f97316] text-white shadow';
+        } else {
+          btn.className = 'tap-btn py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700';
+        }
+      });
+      if (tab === 'input') renderInputView();
+      if (tab === 'sheet') {
+        renderOfficialSheet();
+        if (window.innerWidth < 820) fitSheetToWidth();
+      }
+      if (tab === 'settings') renderSettings();
+    }
+
+    function setQuarter(q) {
+      state.quarter = q;
+      saveState();
+      renderInputView();
+    }
+
+    function setActiveSide(side) {
+      state.activeSide = side;
+      saveState();
+      renderInputView();
+    }
+
+    function toggleSubMode() {
+      isSubMode = !isSubMode;
+      renderInputView();
+    }
+
+    function handlePlayerCardClick(side, num) {
+      if (isSubMode) {
+        if (!state.onCourt[side]) state.onCourt[side] = [];
+        const idx = state.onCourt[side].indexOf(num);
+        if (idx === -1) {
+          state.onCourt[side].push(num);
+          showToast(`#${num} を出場中にしました`);
+        } else {
+          state.onCourt[side].splice(idx, 1);
+          showToast(`#${num} をベンチに下げました`);
+        }
+        saveState();
+        renderInputView();
+        return;
+      }
+      openActionModal(side, num);
+    }
+
+    function renderInputView() {
+      const teamA = getTeamBySide('A');
+      const teamB = getTeamBySide('B');
+      document.getElementById('sb-name-a').textContent = teamA ? teamA.name : '未選択';
+      document.getElementById('sb-name-b').textContent = teamB ? teamB.name : '未選択';
+      document.getElementById('sb-score-a').textContent = getScoreBySide('A');
+      document.getElementById('sb-score-b').textContent = getScoreBySide('B');
+      document.getElementById('sb-foul-a').textContent = getTeamFoulCount('A', state.quarter);
+      document.getElementById('sb-foul-b').textContent = getTeamFoulCount('B', state.quarter);
+
+      const toA = state.events.filter(e => e.type === 'timeout' && e.side === 'A').length;
+      const toB = state.events.filter(e => e.type === 'timeout' && e.side === 'B').length;
+      document.getElementById('btn-to-a').textContent = `⏱ A TO (${toA})`;
+      document.getElementById('btn-to-b').textContent = `⏱ B TO (${toB})`;
+
+      document.querySelectorAll('.q-btn').forEach(btn => {
+        if (btn.dataset.q === state.quarter) {
+          btn.className = 'q-btn tap-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow';
+        } else {
+          btn.className = 'q-btn tap-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300';
+        }
+      });
+
+      const sideBtnA = document.getElementById('side-btn-a');
+      const sideBtnB = document.getElementById('side-btn-b');
+      sideBtnA.textContent = `A: ${teamA ? teamA.name : '未選択'}`;
+      sideBtnB.textContent = `B: ${teamB ? teamB.name : '未選択'}`;
+      sideBtnA.className = state.activeSide === 'A'
+        ? 'tap-btn py-2.5 px-3 rounded-xl font-extrabold text-sm bg-[#f97316] text-white shadow truncate'
+        : 'tap-btn py-2.5 px-3 rounded-xl font-extrabold text-sm bg-white text-slate-700 border border-slate-200 truncate';
+      sideBtnB.className = state.activeSide === 'B'
+        ? 'tap-btn py-2.5 px-3 rounded-xl font-extrabold text-sm bg-[#0284c7] text-white shadow truncate'
+        : 'tap-btn py-2.5 px-3 rounded-xl font-extrabold text-sm bg-white text-slate-700 border border-slate-200 truncate';
+
+      const subBtn = document.getElementById('sub-mode-btn');
+      if (subBtn) {
+        subBtn.textContent = isSubMode ? '🔄 交代モード: ON' : '🔄 交代モード: OFF';
+        subBtn.className = isSubMode
+          ? 'tap-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-emerald-600 bg-emerald-600 text-white shadow'
+          : 'tap-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-slate-300 bg-white text-slate-700';
+      }
+
+      const activeTeam = state.activeSide === 'A' ? teamA : teamB;
+      const onCourtList = (state.onCourt && state.onCourt[state.activeSide]) || [];
+      document.getElementById('players-heading').textContent = activeTeam ? `選手をタップして記録（${activeTeam.name}）` : '選手をタップして記録';
+      document.getElementById('oncourt-counter').textContent = `出場 ${onCourtList.length} / 5`;
+
+      const gridEl = document.getElementById('players-grid');
+      if (!activeTeam) {
+        gridEl.innerHTML = `<div class="col-span-full py-6 text-center space-y-2">
+          <div class="text-xs text-slate-500">チームが選択されていません</div>
+          <button onclick="switchTab('settings')" class="tap-btn px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">試合・選手設定へ移動</button>
+        </div>`;
+      } else if (activeTeam.players.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full py-6 text-center space-y-2">
+          <div class="text-xs text-slate-500">選手が登録されていません</div>
+          <button onclick="openTeamEditor('${activeTeam.id}')" class="tap-btn px-4 py-2 rounded-xl bg-[#f97316] text-white text-xs font-bold">選手を追加する</button>
+        </div>`;
+      } else {
+        const isA = state.activeSide === 'A';
+        const numColor = isA ? 'text-[#f97316]' : 'text-[#0284c7]';
+        const activeBorder = isA ? 'border-[#f97316] bg-orange-50/40 ring-1 ring-orange-200' : 'border-[#0284c7] bg-sky-50/40 ring-1 ring-sky-200';
+        const benchBorder = 'border-slate-200 bg-white opacity-60 hover:opacity-100';
+
+        gridEl.innerHTML = activeTeam.players.map(p => {
+          const st = getPlayerStats(state.activeSide, p.num);
+          const fCount = st.fouls.length;
+          const isOn = onCourtList.includes(p.num);
+          const dots = [0,1,2,3,4].map(i => `<span class="w-2.5 h-2.5 rounded-full inline-block ${i < fCount ? (fCount >= 5 ? 'bg-rose-600' : 'bg-slate-600') : 'bg-slate-200'}"></span>`).join('');
+          return `<button onclick="handlePlayerCardClick('${state.activeSide}', '${escapeHtml(p.num)}')" class="tap-btn text-left p-2.5 rounded-2xl border-2 ${isOn ? activeBorder : benchBorder} flex flex-col gap-1">
+            <div class="flex items-center justify-between w-full">
+              <div class="flex items-center gap-1.5">
+                ${isOn ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>' : ''}
+                <span class="text-xl font-black ${numColor}">#${escapeHtml(p.num)}</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-[11px] font-bold text-slate-700">${st.points}点</span>
+            </div>
+            <div class="text-xs font-bold text-slate-800 truncate w-full">${escapeHtml(p.name)}</div>
+            <div class="flex items-center justify-between w-full mt-0.5">
+              <div class="flex gap-1">${dots}</div>
+              <span class="text-[11px] font-bold text-slate-500">F:${fCount}</span>
+            </div>
+          </button>`;
+        }).join('');
+      }
+      renderGameLog();
+    }
+
+    function renderGameLog() {
+      const logEl = document.getElementById('game-log');
+      const items = [...state.events].reverse().slice(0, 15);
+      if (items.length === 0) {
+        logEl.innerHTML = '<div class="text-slate-400 text-center py-3">まだ記録がありません</div>';
+        return;
+      }
+      logEl.innerHTML = items.map(e => {
+        const badge = e.side === 'A' ? 'bg-orange-100 text-[#f97316]' : 'bg-sky-100 text-[#0284c7]';
+        let desc = '';
+        if (e.type === 'score') desc = `#${escapeHtml(e.num)} +${e.points}P`;
+        if (e.type === 'foul') desc = e.isBench ? `ベンチ/コーチファウル (${e.foulType})` : `#${escapeHtml(e.num)} ファウル (${e.foulType}${e.ft || ''})`;
+        if (e.type === 'timeout') desc = `タイムアウト (${e.minute}分)`;
+        return `<div class="flex items-center gap-2 py-1 px-2 rounded-lg bg-slate-50 border border-slate-100">
+          <span class="font-bold text-slate-500 w-7">${e.quarter}</span>
+          <span class="px-1.5 py-0.5 rounded font-extrabold text-[10px] ${badge}">${e.side}</span>
+          <span class="font-bold text-slate-700">${desc}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function openActionModal(side, num) {
+      const team = getTeamBySide(side);
+      if (!team) return;
+      const player = team.players.find(p => p.num === num);
+      if (!player) return;
+      selectedPlayer = { side, num, name: player.name };
+      document.getElementById('modal-player-num').textContent = `#${num}`;
+      document.getElementById('modal-player-num').className = side === 'A' ? 'text-2xl font-black text-[#f97316]' : 'text-2xl font-black text-[#0284c7]';
+      document.getElementById('modal-player-name').textContent = player.name;
+      document.getElementById('foul-ft-select').value = '';
+      updateStarterModalButton();
+      updateOnCourtModalButton();
+      const modal = document.getElementById('action-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeActionModal() {
+      const modal = document.getElementById('action-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      selectedPlayer = null;
+    }
+
+    function updateStarterModalButton() {
+      if (!selectedPlayer) return;
+      const isStarter = (state.starters[selectedPlayer.side] || []).includes(selectedPlayer.num);
+      const btn = document.getElementById('modal-starter-btn');
+      btn.textContent = isStarter ? '先発に設定中 (◯)' : '途中出場に設定中';
+      btn.className = isStarter
+        ? 'tap-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-rose-500 bg-rose-50 text-rose-700'
+        : 'tap-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
+    }
+
+    function toggleStarterPlayer() {
+      if (!selectedPlayer) return;
+      const { side, num } = selectedPlayer;
+      if (!state.starters[side]) state.starters[side] = [];
+      const idx = state.starters[side].indexOf(num);
+      if (idx === -1) {
+        if (state.starters[side].length >= 5) {
+          showToast('先発は最大5人までです');
+          return;
+        }
+        state.starters[side].push(num);
+        if (!state.onCourt[side].includes(num)) state.onCourt[side].push(num);
+      } else {
+        state.starters[side].splice(idx, 1);
+      }
+      saveState();
+      updateStarterModalButton();
+      updateOnCourtModalButton();
+      renderInputView();
+    }
+
+    function updateOnCourtModalButton() {
+      if (!selectedPlayer) return;
+      const isOn = (state.onCourt[selectedPlayer.side] || []).includes(selectedPlayer.num);
+      const btn = document.getElementById('modal-oncourt-btn');
+      btn.textContent = isOn ? '● 出場中（タップで交代）' : 'ベンチ（タップで出場）';
+      btn.className = isOn
+        ? 'tap-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-600 bg-emerald-600 text-white'
+        : 'tap-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-white text-slate-700';
+    }
+
+    function toggleOnCourtPlayer() {
+      if (!selectedPlayer) return;
+      const { side, num } = selectedPlayer;
+      if (!state.onCourt[side]) state.onCourt[side] = [];
+      const idx = state.onCourt[side].indexOf(num);
+      if (idx === -1) {
+        state.onCourt[side].push(num);
+        showToast(`#${num} を出場中にしました`);
+      } else {
+        state.onCourt[side].splice(idx, 1);
+        showToast(`#${num} をベンチに下げました`);
+      }
+      saveState();
+      updateOnCourtModalButton();
+      renderInputView();
+    }
+
+    function recordPlayerScore(points) {
+      if (!selectedPlayer) return;
+      const { side, num } = selectedPlayer;
+      state.events.push({
+        type: 'score', side, num, points, quarter: state.quarter, ts: Date.now()
+      });
+      if (!state.onCourt[side].includes(num)) state.onCourt[side].push(num);
+      saveState();
+      closeActionModal();
+      showToast(`#${num} +${points}P を記録しました`);
+      renderInputView();
+    }
+
+    function recordPlayerFoul(foulType) {
+      if (!selectedPlayer) return;
+      const { side, num } = selectedPlayer;
+      const ft = document.getElementById('foul-ft-select').value || '';
+      const existing = getPlayerStats(side, num).fouls;
+      if (existing.length >= 5) {
+        showToast('すでに5ファウルです');
+        return;
+      }
+      state.events.push({
+        type: 'foul', side, num, foulType, ft, isBench: false, countsAsTeamFoul: true, quarter: state.quarter, ts: Date.now()
+      });
+      // 2回目のアンスポ(U)で残り枠に自動でDを埋める（チームファウルには数えない）
+      if (foulType === 'U') {
+        const uCount = getPlayerStats(side, num).fouls.filter(f => f.foulType === 'U').length;
+        if (uCount >= 2) {
+          let cur = getPlayerStats(side, num).fouls.length;
+          while (cur < 5) {
+            state.events.push({
+              type: 'foul', side, num, foulType: 'D', ft: '', isBench: false, countsAsTeamFoul: false, quarter: state.quarter, ts: Date.now()
+            });
+            cur++;
+          }
+          showToast(`#${num} は2回目のUで失格退場(D)です`);
+        } else {
+          showToast(`#${num} ファウル (${foulType}${ft}) を記録しました`);
+        }
+      } else {
+        showToast(`#${num} ファウル (${foulType}${ft}) を記録しました`);
+      }
+      saveState();
+      closeActionModal();
+      renderInputView();
+    }
+
+    function recordBenchFoul(foulType) {
+      const side = state.activeSide;
+      state.events.push({
+        type: 'foul', side, num: null, foulType, ft: '', isBench: true, countsAsTeamFoul: false, quarter: state.quarter, ts: Date.now()
+      });
+      saveState();
+      showToast(`ベンチ/コーチファウル (${foulType}) を記録しました`);
+      renderInputView();
+    }
+
+    function openTimeoutModal(side) {
+      pendingTimeoutSide = side;
+      document.getElementById('timeout-modal-title').textContent = `チーム${side} タイムアウトを記録 (${state.quarter})`;
+      document.getElementById('timeout-minute-input').value = '5';
+      const modal = document.getElementById('timeout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTimeoutModal() {
+      const modal = document.getElementById('timeout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingTimeoutSide = null;
+    }
+
+    function confirmTimeout() {
+      if (!pendingTimeoutSide) return;
+      const minute = document.getElementById('timeout-minute-input').value || '';
+      state.events.push({
+        type: 'timeout', side: pendingTimeoutSide, minute, quarter: state.quarter, ts: Date.now()
+      });
+      saveState();
+      showToast(`チーム${pendingTimeoutSide} タイムアウト(${minute}分)を記録しました`);
+      closeTimeoutModal();
+      renderInputView();
+    }
+
+    function undoLastAction() {
+      if (state.events.length === 0) {
+        showToast('元に戻す記録がありません');
+        return;
+      }
+      state.events.pop();
+      saveState();
+      showToast('直前の記録を取り消しました');
+      renderInputView();
+    }
+
+    function finishGame() {
+      state.finished = true;
+      if (!state.meta.endTime) {
+        const now = new Date();
+        state.meta.endTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      }
+      saveState();
+      showToast('試合を終了しました。公式シートを確認できます');
+      switchTab('sheet');
+    }
+
+    function openConfirmModal(actionType) {
+      const modal = document.getElementById('confirm-modal');
+      const title = document.getElementById('confirm-title');
+      const msg = document.getElementById('confirm-msg');
+      const okBtn = document.getElementById('confirm-ok-btn');
+      if (actionType === 'reset') {
+        title.textContent = '試合記録をリセット';
+        msg.textContent = '得点・ファウル・タイムアウトの記録をすべて消去します。登録したチーム・選手データは残ります。';
+        okBtn.onclick = () => {
+          state.events = [];
+          state.finished = false;
+          state.quarter = '1Q';
+          state.starters = { A: [], B: [] };
+          state.onCourt = { A: [], B: [] };
+          saveState();
+          closeConfirmModal();
+          renderInputView();
+          showToast('試合記録をリセットしました');
+        };
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 設定・チーム管理
+    function renderSettings() {
+      const selA = document.getElementById('select-team-a');
+      const selB = document.getElementById('select-team-b');
+      const opts = `<option value="">-- 未選択 --</option>` + state.teams.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = state.matchTeamIdA || '';
+      selB.value = state.matchTeamIdB || '';
+
+      const listEl = document.getElementById('team-list-container');
+      if (state.teams.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">まだチームが登録されていません。「＋ 新しいチームを登録」から追加してください。</div>';
+      } else {
+        listEl.innerHTML = state.teams.map(t => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="text-sm font-extrabold text-slate-800">${escapeHtml(t.name)}</div>
+            <div class="text-[11px] text-slate-500">選手 ${t.players.length}名 / コーチ: ${escapeHtml(t.coachName || '未入力')}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openTeamEditor('${t.id}')" class="tap-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold">編集</button>
+            <button onclick="deleteTeam('${t.id}')" class="tap-btn px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold">削除</button>
+          </div>
+        </div>`).join('');
+      }
+
+      Object.keys(state.meta).forEach(k => {
+        const el = document.getElementById(`meta-${k}`);
+        if (el) el.value = state.meta[k] || '';
+      });
+    }
+
+    function selectMatchTeam(side, teamId) {
+      if (side === 'A') state.matchTeamIdA = teamId || null;
+      if (side === 'B') state.matchTeamIdB = teamId || null;
+      saveState();
+      showToast(`チーム${side}を変更しました`);
+    }
+
+    function updateMeta(key, val) {
+      state.meta[key] = val;
+      saveState();
+    }
+
+    function deleteTeam(id) {
+      state.teams = state.teams.filter(t => t.id !== id);
+      if (state.matchTeamIdA === id) state.matchTeamIdA = null;
+      if (state.matchTeamIdB === id) state.matchTeamIdB = null;
+      saveState();
+      renderSettings();
+      showToast('チームを削除しました');
+    }
+
+    function openTeamEditor(teamId) {
+      editingTeamId = teamId;
+      const modal = document.getElementById('team-editor-modal');
+      if (teamId) {
+        const t = state.teams.find(x => x.id === teamId);
+        if (!t) return;
+        document.getElementById('team-editor-title').textContent = 'チームを編集';
+        document.getElementById('edit-team-name').value = t.name;
+        document.getElementById('edit-coach-name').value = t.coachName || '';
+        document.getElementById('edit-coach-lic').value = t.coachLic || '';
+        document.getElementById('edit-acoach-name').value = t.aCoachName || '';
+        document.getElementById('edit-acoach-lic').value = t.aCoachLic || '';
+        editorPlayers = JSON.parse(JSON.stringify(t.players));
+      } else {
+        document.getElementById('team-editor-title').textContent = '新しいチームを登録';
+        document.getElementById('edit-team-name').value = '';
+        document.getElementById('edit-coach-name').value = '';
+        document.getElementById('edit-coach-lic').value = '';
+        document.getElementById('edit-acoach-name').value = '';
+        document.getElementById('edit-acoach-lic').value = '';
+        editorPlayers = [];
+        for (let i = 4; i <= 18; i++) {
+          editorPlayers.push({ num: String(i), name: '', lic: '' });
+        }
+      }
+      renderEditorPlayers();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTeamEditor() {
+      const modal = document.getElementById('team-editor-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderEditorPlayers() {
+      const container = document.getElementById('edit-players-list');
+      container.innerHTML = editorPlayers.map((p, idx) => `<div class="flex items-center gap-1.5">
+        <input value="${escapeHtml(p.num)}" oninput="editorPlayers[${idx}].num=this.value" class="w-12 px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-black text-center" placeholder="#">
+        <input value="${escapeHtml(p.name)}" oninput="editorPlayers[${idx}].name=this.value" class="flex-1 px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" placeholder="選手氏名">
+        <input value="${escapeHtml(p.lic || '')}" oninput="editorPlayers[${idx}].lic=this.value" class="w-24 px-2 py-1.5 rounded-lg border border-slate-300 text-xs" placeholder="ライセンス">
+        <button onclick="editorPlayers.splice(${idx},1);renderEditorPlayers();" class="text-rose-500 font-bold px-1.5">✕</button>
+      </div>`).join('');
+    }
+
+    function addEditorPlayerRow() {
+      editorPlayers.push({ num: '', name: '', lic: '' });
+      renderEditorPlayers();
+    }
+
+    function saveTeamEditor() {
+      const name = document.getElementById('edit-team-name').value.trim();
+      if (!name) {
+        showToast('チーム名を入力してください');
+        return;
+      }
+      const players = editorPlayers.filter(p => p.num.trim() !== '').map(p => ({
+        num: p.num.trim(), name: p.name.trim() || `選手${p.num.trim()}`, lic: (p.lic || '').trim()
+      }));
+      const payload = {
+        name,
+        coachName: document.getElementById('edit-coach-name').value.trim(),
+        coachLic: document.getElementById('edit-coach-lic').value.trim(),
+        aCoachName: document.getElementById('edit-acoach-name').value.trim(),
+        aCoachLic: document.getElementById('edit-acoach-lic').value.trim(),
+        players
+      };
+      if (editingTeamId) {
+        const idx = state.teams.findIndex(t => t.id === editingTeamId);
+        if (idx !== -1) state.teams[idx] = { id: editingTeamId, ...payload };
+      } else {
+        const id = 'team_' + Date.now();
+        state.teams.push({ id, ...payload });
+        if (!state.matchTeamIdA) state.matchTeamIdA = id;
+        else if (!state.matchTeamIdB) state.matchTeamIdB = id;
+      }
+      saveState();
+      closeTeamEditor();
+      renderSettings();
+      showToast('チームを保存しました');
+    }
+
+    // ズーム & 画像保存
+    function setSheetMode(mode) {
+      state.sheetMode = mode;
+      saveState();
+      renderOfficialSheet();
+    }
+
+    function setSheetZoom(scale) {
+      sheetZoom = Math.min(2, Math.max(0.35, Math.round(scale * 100) / 100));
+      const content = document.getElementById('official-sheet-content');
+      const label = document.getElementById('zoom-label');
+      if (content) content.style.transform = `scale(${sheetZoom})`;
+      if (label) label.textContent = `${Math.round(sheetZoom * 100)}%`;
+    }
+
+    function changeSheetZoom(delta) {
+      setSheetZoom(sheetZoom + delta);
+    }
+
+    function fitSheetToWidth() {
+      const container = document.getElementById('sheet-scroll-container');
+      if (!container) return;
+      const availWidth = container.clientWidth - 16;
+      const scale = Math.min(1, Math.max(0.35, availWidth / 794));
+      setSheetZoom(scale);
+    }
+
+    async function saveSheetAsImage() {
+      const content = document.getElementById('official-sheet-content');
+      const btn = document.getElementById('save-img-btn');
+      if (!content || typeof html2canvas === 'undefined') {
+        showToast('画像変換の準備ができていません');
+        return;
+      }
+      const prevZoom = sheetZoom;
+      const prevTransform = content.style.transform;
+      btn.disabled = true;
+      btn.textContent = '⏳ 作成中...';
+      try {
+        content.style.transform = 'none';
+        await new Promise(r => setTimeout(r, 80));
+        const canvas = await html2canvas(content, {
+          scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false
+        });
+        const modeName = state.sheetMode === 'mini' ? 'mini' : 'general';
+        const teamAName = (getTeamBySide('A')?.name || 'TeamA').replace(/[\\/:*?"<>|]/g, '');
+        const teamBName = (getTeamBySide('B')?.name || 'TeamB').replace(/[\\/:*?"<>|]/g, '');
+        const dateStr = (state.meta?.date || '').replace(/[\\/:*?"<>|]/g, '') || 'scoresheet';
+        const link = document.createElement('a');
+        link.download = `${dateStr}_${teamAName}_vs_${teamBName}_${modeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('スコアシートを画像（PNG）で保存しました');
+      } catch (err) {
+        console.error(err);
+        showToast('画像の保存に失敗しました');
+      } finally {
+        content.style.transform = prevTransform;
+        setSheetZoom(prevZoom);
+        btn.disabled = false;
+        btn.textContent = '📷 画像保存';
+      }
+    }
+
+    // 公式スコアシート描画
+    function renderOfficialSheet() {
+      const btnG = document.getElementById('mode-btn-general');
+      const btnM = document.getElementById('mode-btn-mini');
+      if (state.sheetMode === 'mini') {
+        btnG.className = 'tap-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200';
+        btnM.className = 'tap-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0f172a] text-white';
+        renderMiniSheet();
+      } else {
+        btnG.className = 'tap-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0f172a] text-white';
+        btnM.className = 'tap-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200';
+        renderGeneralSheet();
+      }
+    }
+
+    function getQColor(q) {
+      return (q === '1Q' || q === '3Q') ? '#dc2626' : '#000000';
+    }
+
+    function buildRunningScoreMap(side) {
+      const map = {};
+      const periodEnds = {};
+      let sum = 0;
+      state.events.filter(e => e.type === 'score' && e.side === side).forEach(e => {
+        sum += e.points;
+        map[sum] = { num: e.num, points: e.points, quarter: e.quarter };
+        periodEnds[e.quarter] = sum;
+      });
+      return { map, periodEnds, total: sum };
+    }
+
+    function renderGeneralSheet() {
+      const teamA = getTeamBySide('A');
+      const teamB = getTeamBySide('B');
+      const rsA = buildRunningScoreMap('A');
+      const rsB = buildRunningScoreMap('B');
+      const m = state.meta;
+
+      const buildTeamBlock = (side, team) => {
+        const name = team ? team.name : '';
+        const starters = state.starters[side] || [];
+        const tos12 = state.events.filter(e => e.type === 'timeout' && e.side === side && (e.quarter === '1Q' || e.quarter === '2Q'));
+        const tos34 = state.events.filter(e => e.type === 'timeout' && e.side === side && (e.quarter === '3Q' || e.quarter === '4Q'));
+        const tosOT = state.events.filter(e => e.type === 'timeout' && e.side === side && e.quarter === 'OT');
+        const toBox = (arr, idx) => {
+          const item = arr[idx];
+          if (item) return `<td class="w-4 h-4 border border-black text-[8px] font-bold" style="color:${getQColor(item.quarter)}">${escapeHtml(item.minute || '×')}</td>`;
+          return `<td class="w-4 h-4 border border-black text-[8px]">${state.finished ? '＝' : ''}</td>`;
+        };
+        const tfCell = (q) => {
+          const cnt = getTeamFoulCount(side, q);
+          const col = getQColor(q);
+          return [1,2,3,4].map(n => `<td class="w-4 h-4 border border-black text-[8px] font-black" style="color:${n <= cnt ? col : '#000'}">${n <= cnt ? '×' : n}</td>`).join('');
+        };
+        let rows = '';
+        for (let i = 0; i < 18; i++) {
+          const p = team && team.players[i] ? team.players[i] : null;
+          const st = p ? getPlayerStats(side, p.num) : { fouls: [] };
+          const isStarter = p && starters.includes(p.num);
+          const played = p && ((state.onCourt[side] || []).includes(p.num) || st.fouls.length > 0 || state.events.some(e => e.type === 'score' && e.side === side && e.num === p.num));
+          const foulCells = [0,1,2,3,4].map(fi => {
+            const f = st.fouls[fi];
+            if (f) {
+              const col = getQColor(f.quarter);
+              const nextF = st.fouls[fi + 1];
+              const prevF = st.fouls[fi - 1];
+              const bLeft = (!prevF || prevF.quarter !== f.quarter) ? `border-left:2px solid ${col};` : '';
+              const bRight = (!nextF || nextF.quarter !== f.quarter) ? `border-right:2px solid ${col};` : '';
+              return `<td class="w-6 text-[9px] font-black" style="color:${col};border-top:2px solid ${col};border-bottom:2px solid ${col};${bLeft}${bRight}">${f.foulType}<sub>${f.ft || ''}</sub></td>`;
+            }
+            return `<td class="w-6">${state.finished && p ? '<div class="foul-unused-line"></div>' : ''}</td>`;
+          }).join('');
+          rows += `<tr class="h-[19px]">
+            <td class="w-5 text-[8px] font-bold">${i+1}</td>
+            <td class="w-11 text-[7px] font-mono break-all">${p ? escapeHtml(p.lic || '') : ''}</td>
+            <td class="text-left pl-1 text-[9px] font-bold">${p ? escapeHtml(p.name) : ''}</td>
+            <td class="w-6 text-[9px] font-black">${p ? escapeHtml(p.num) : ''}</td>
+            <td class="w-5 text-[9px] font-bold">${isStarter ? '<span style="border:1.5px solid #dc2626;border-radius:999px;padding:0 2px;">×</span>' : (played ? '×' : '')}</td>
+            ${foulCells}
+          </tr>`;
+        }
+        const bFouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.isBench);
+        const coachRow = (label, cname, clic, list) => `<tr class="h-[19px]">
+          <td colspan="2" class="text-[8px] font-bold">${label}</td>
+          <td class="text-left pl-1 text-[8px] font-bold">${escapeHtml(cname || '')}</td>
+          <td class="text-[7px] font-mono">${escapeHtml(clic || '')}</td>
+          <td></td>
+          ${[0,1,2,3,4].map(i => list[i] ? `<td class="text-[8px] font-black" style="color:${getQColor(list[i].quarter)}">${list[i].foulType}</td>` : `<td>${state.finished ? '<div class="foul-unused-line"></div>' : ''}</td>`).join('')}
+        </tr>`;
+
+        return `<div class="border-2 border-black">
+          <div class="px-1.5 py-0.5 border-b border-black flex items-baseline justify-between">
+            <div><span class="text-[9px] font-black">チーム ${side}</span> <span class="text-[10px] font-bold ml-1">${escapeHtml(name)}</span></div>
+            <span class="text-[7px] text-slate-600">Team ${side}</span>
+          </div>
+          <div class="p-1 border-b border-black flex items-center justify-between gap-1 text-[7px]">
+            <div>
+              <div class="font-bold">タイムアウト <span class="font-normal">Time outs</span></div>
+              <table class="border-collapse mt-0.5">
+                <tr>${toBox(tos12, 0)}${toBox(tos12, 1)}<td class="pl-1">クォーター Quarter</td></tr>
+                <tr>${toBox(tos34, 0)}${toBox(tos34, 1)}${toBox(tos34, 2)}<td class="pl-1">オーバータイム</td></tr>
+              </table>
+            </div>
+            <div class="text-right">
+              <div class="font-bold">チームファウル <span class="font-normal">Team fouls</span></div>
+              <table class="border-collapse mt-0.5 ml-auto">
+                <tr><td class="pr-0.5 font-bold">①</td>${tfCell('1Q')}<td class="px-0.5 font-bold">②</td>${tfCell('2Q')}</tr>
+                <tr><td class="pr-0.5 font-bold">③</td>${tfCell('3Q')}<td class="px-0.5 font-bold">④</td>${tfCell('4Q')}</tr>
+              </table>
+            </div>
+          </div>
+          <table class="sheet-table">
+            <thead>
+              <tr class="text-[7px] bg-slate-50">
+                <th rowspan="2">No.</th>
+                <th rowspan="2">License<br>no.</th>
+                <th rowspan="2">選手氏名</th>
+                <th rowspan="2">No.</th>
+                <th rowspan="2">Pl</th>
+                <th colspan="5">ファウル</th>
+              </tr>
+              <tr class="text-[6px] bg-slate-50"><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+            </thead>
+            <tbody>
+              ${rows}
+              ${coachRow('コーチ', team?.coachName, team?.coachLic, bFouls.filter(f => f.foulType === 'C'))}
+              ${coachRow('A.コーチ', team?.aCoachName, team?.aCoachLic, bFouls.filter(f => f.foulType !== 'C'))}
+            </tbody>
+          </table>
+        </div>`;
+      };
+
+      let rsCols = '';
+      for (let c = 0; c < 4; c++) {
+        const start = c * 40 + 1;
+        let rows = '';
+        for (let r = 0; r < 40; r++) {
+          const n = start + r;
+          const drawSide = (rs, sideKey) => {
+            const d = rs.map[n];
+            const isEnd = Object.values(rs.periodEnds).includes(n);
+            const isFinal = state.finished && n === rs.total && n > 0;
+            const unused = state.finished && n > rs.total;
+            const col = d ? getQColor(d.quarter) : '#000';
+            const numHtml = d ? (d.points === 3 ? `<span style="border:1.5px solid ${col};border-radius:999px;padding:0 2px;">${escapeHtml(d.num)}</span>` : escapeHtml(d.num)) : '';
+            const valHtml = d ? (d.points === 1 ? `<span style="background:${col};color:#fff;border-radius:999px;padding:0 2px;">${n}</span>` : `<span style="color:${col};text-decoration:line-through;">${n}</span>`) : n;
+            const borderB = isFinal ? 'border-bottom:3px double #000;' : (isEnd ? 'border-bottom:2px solid #000;' : '');
+            return sideKey === 'A'
+              ? `<td class="w-4 text-[7px] font-bold" style="${borderB}">${numHtml}</td><td class="w-5 text-[7px] ${unused ? 'diag-unused' : ''}" style="${borderB}">${valHtml}</td>`
+              : `<td class="w-5 text-[7px] ${unused ? 'diag-unused' : ''}" style="${borderB}">${valHtml}</td><td class="w-4 text-[7px] font-bold" style="${borderB}">${numHtml}</td>`;
+          };
+          rows += `<tr class="h-[18px]">${drawSide(rsA, 'A')}${drawSide(rsB, 'B')}</tr>`;
+        }
+        rsCols += `<table class="sheet-table"><thead><tr class="text-[7px] bg-slate-50"><th colspan="2">A</th><th colspan="2">B</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      const winner = rsA.total > rsB.total ? (teamA?.name || 'チームA') : (rsB.total > rsA.total ? (teamB?.name || 'チームB') : '引き分け');
+      document.getElementById('official-sheet-content').innerHTML = `
+        <div class="text-center font-black italic text-lg tracking-wider leading-none mb-1">OFFICIAL SCORESHEET</div>
+        <div class="grid grid-cols-2 text-[9px] font-bold mb-0.5 px-1">
+          <div>チームA <span class="font-normal text-[7px] ml-1">Team A</span> <span class="ml-2">${escapeHtml(teamA?.name || '')}</span></div>
+          <div>チームB <span class="font-normal text-[7px] ml-1">Team B</span> <span class="ml-2">${escapeHtml(teamB?.name || '')}</span></div>
+        </div>
+        <div class="border-2 border-black p-1 mb-1.5 text-[8px] grid grid-cols-12 gap-y-0.5 gap-x-2">
+          <div class="col-span-3">大会名 <b class="ml-1">${escapeHtml(m.tournament)}</b></div>
+          <div class="col-span-3">日付 <b class="ml-1">${escapeHtml(m.date)}</b></div>
+          <div class="col-span-2">時間 <b class="ml-1">${escapeHtml(m.time)}</b></div>
+          <div class="col-span-4">クルーチーフ <b class="ml-1">${escapeHtml(m.crewChief)}</b></div>
+          <div class="col-span-3">Game No. <b class="ml-1">${escapeHtml(m.gameNo)}</b></div>
+          <div class="col-span-5">場所 <b class="ml-1">${escapeHtml(m.venue)}</b></div>
+          <div class="col-span-2">1stアンパイア <b>${escapeHtml(m.umpire1)}</b></div>
+          <div class="col-span-2">2ndアンパイア <b>${escapeHtml(m.umpire2)}</b></div>
+        </div>
+        <div class="grid grid-cols-12 gap-1.5">
+          <div class="col-span-6 space-y-1.5">
+            ${buildTeamBlock('A', teamA)}
+            ${buildTeamBlock('B', teamB)}
+            <div class="border-2 border-black p-1 text-[8px] space-y-1">
+              <div class="grid grid-cols-2 gap-1">
+                <div>スコアラー: <span class="border-b border-black inline-block w-24">${escapeHtml(m.scorer)}</span></div>
+                <div>A.スコアラー: <span class="border-b border-black inline-block w-20">${escapeHtml(m.aScorer)}</span></div>
+                <div>タイマー: <span class="border-b border-black inline-block w-24">${escapeHtml(m.timer)}</span></div>
+                <div>ショットクロック: <span class="border-b border-black inline-block w-16">${escapeHtml(m.shotClock)}</span></div>
+              </div>
+              <div class="border-t-2 border-black pt-1 space-y-0.5">
+                <div>クルーチーフ: <span class="border-b border-black inline-block w-48">${escapeHtml(m.crewChief)}</span></div>
+                <div class="grid grid-cols-2">
+                  <div>1st アンパイア: ${escapeHtml(m.umpire1)}</div>
+                  <div>2nd アンパイア: ${escapeHtml(m.umpire2)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-span-6 flex flex-col gap-1.5">
+            <div>
+              <div class="text-center text-[9px] font-black border-2 border-b-0 border-black bg-slate-50">ランニング・スコア RUNNING SCORE</div>
+              <div class="grid grid-cols-4 border border-black">${rsCols}</div>
+            </div>
+            <div class="border-2 border-black text-[9px]">
+              <div class="p-1.5 space-y-1">
+                <div class="font-black">スコア</div>
+                <div class="grid grid-cols-3 text-[8px] gap-y-0.5 items-center">
+                  <div>第1クォーター</div><div>A <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('A','1Q')}</span></div><div>B <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('B','1Q')}</span></div>
+                  <div>第2クォーター</div><div>A <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('A','2Q')}</span></div><div>B <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('B','2Q')}</span></div>
+                  <div>第3クォーター</div><div>A <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('A','3Q')}</span></div><div>B <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('B','3Q')}</span></div>
+                  <div>第4クォーター</div><div>A <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('A','4Q')}</span></div><div>B <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('B','4Q')}</span></div>
+                  <div>オーバータイム</div><div>A <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('A','OT') || (state.finished ? '/' : '')}</span></div><div>B <span class="border-b border-black inline-block w-8 text-center font-bold">${getQuarterScore('B','OT') || (state.finished ? '/' : '')}</span></div>
+                </div>
+              </div>
+              <div class="border-t-2 border-black grid grid-cols-12 items-center">
+                <div class="col-span-5 p-1 font-black text-[9px]">最終スコア<div class="text-[6px] font-normal">Final Score</div></div>
+                <div class="col-span-7 border-l border-black p-1 flex items-center justify-around font-black text-sm">
+                  <span>A</span><span class="border border-black px-2">${rsA.total}</span><span>－</span><span class="border border-black px-2">${rsB.total}</span><span>B</span>
+                </div>
+              </div>
+              <div class="border-t-2 border-black p-1 text-[8px] font-bold">勝者チーム: <span class="text-[10px] ml-2">${state.finished ? escapeHtml(winner) : ''}</span></div>
+              <div class="border-t-2 border-black p-1 text-[8px] font-bold">試合終了時間: <span class="text-[10px] ml-2">${escapeHtml(m.endTime)}</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderMiniSheet() {
+      const teamA = getTeamBySide('A');
+      const teamB = getTeamBySide('B');
+      const rsA = buildRunningScoreMap('A');
+      const rsB = buildRunningScoreMap('B');
+      const m = state.meta;
+      const qNum = q => q === '1Q' ? '1' : q === '2Q' ? '2' : q === '3Q' ? '3' : q === '4Q' ? '4' : 'E';
+
+      const buildMiniTeam = (side, team) => {
+        const bg = side === 'B' ? 'bg-slate-200' : 'bg-white';
+        const tos = ['1Q','2Q','3Q','4Q','OT'].map(q => {
+          const hit = state.events.some(e => e.type === 'timeout' && e.side === side && e.quarter === q);
+          return `<td class="w-5 h-5 text-[8px] font-bold">${hit ? '×' : (state.finished ? '－' : '')}</td>`;
+        }).join('');
+        let rows = '';
+        for (let i = 0; i < 15; i++) {
+          const p = team && team.players[i] ? team.players[i] : null;
+          const st = p ? getPlayerStats(side, p.num) : { fouls: [] };
+          const qCells = ['1Q','2Q','3Q','4Q'].map(q => {
+            const on = p && ((state.starters[side]||[]).includes(p.num) || state.events.some(e => e.side === side && e.num === p.num && e.quarter === q));
+            return `<td class="w-4 text-[8px]">${on ? '／' : ''}</td>`;
+          }).join('');
+          const fCells = [0,1,2,3,4].map(fi => {
+            const f = st.fouls[fi];
+            return f ? `<td class="w-5 text-[8px] font-black">${f.foulType}<sub>${qNum(f.quarter)}</sub></td>` : `<td class="w-5">${state.finished && p ? '<div class="foul-unused-line"></div>' : ''}</td>`;
+          }).join('');
+          rows += `<tr class="h-[22px]">
+            <td class="w-4 text-[8px]">${i+1}</td>
+            <td class="w-10 text-[7px] font-mono">${p ? escapeHtml(p.lic || '') : ''}</td>
+            <td class="text-left pl-1 text-[8px] font-bold">${p ? escapeHtml(p.name) : ''}</td>
+            <td class="w-5 text-[8px] font-black">${p ? escapeHtml(p.num) : ''}</td>
+            ${qCells}${fCells}
+          </tr>`;
+        }
+        const bFouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.isBench);
+        const coachRow = (label, cname, clic, list) => `<tr class="h-[20px]">
+          <td colspan="2" class="text-[7px] font-bold">${label}</td>
+          <td class="text-left pl-1 text-[8px]">${escapeHtml(cname || '')}</td>
+          <td class="text-[7px] font-mono">${escapeHtml(clic || '')}</td>
+          <td colspan="4" class="text-[6px] text-left pl-0.5 text-slate-500">${label==='コーチ'?'(サイン)':''}</td>
+          ${[0,1,2,3,4].map(i => list[i] ? `<td class="text-[8px] font-black">${list[i].foulType}<sub>${qNum(list[i].quarter)}</sub></td>` : `<td>${state.finished ? '<div class="foul-unused-line"></div>' : ''}</td>`).join('')}
+        </tr>`;
+        return `<div class="border-2 border-black">
+          <div class="grid grid-cols-12 border-b border-black">
+            <div class="col-span-7 ${bg} p-1 text-[9px] font-black flex items-center justify-between border-r border-black">
+              <span>チーム${side}: ${escapeHtml(team?.name || '')}</span>
+              <span>${side === 'A' ? '(白)' : '(　)'}</span>
+            </div>
+            <div class="col-span-5">
+              <table class="sheet-table">
+                <tr><th colspan="5" class="text-[7px]">タイムアウト</th></tr>
+                <tr class="text-[6px]"><th>1Q</th><th>2Q</th><th>3Q</th><th>4Q</th><th>OT</th></tr>
+                <tr>${tos}</tr>
+              </table>
+            </div>
+          </div>
+          <table class="sheet-table">
+            <thead>
+              <tr class="text-[7px]">
+                <th rowspan="2">No.</th><th rowspan="2">ライセンスNo.</th><th rowspan="2">選手氏名</th><th rowspan="2">No.</th>
+                <th colspan="4">出場時限</th><th colspan="5">ファウル</th>
+              </tr>
+              <tr class="text-[7px]"><th>①</th><th>②</th><th>③</th><th>④</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+            </thead>
+            <tbody>
+              ${rows}
+              ${coachRow('コーチ', team?.coachName, team?.coachLic, bFouls.filter(f => f.foulType === 'C'))}
+              ${coachRow('Aコーチ', team?.aCoachName, team?.aCoachLic, bFouls.filter(f => f.foulType !== 'C'))}
+            </tbody>
+          </table>
+        </div>`;
+      };
+
+      const tfBox = (side) => {
+        const pair = (q1, q2) => `<table class="sheet-table mb-1 text-[7px]">
+          <tr class="${side==='B'?'bg-slate-200':''}"><th>${q1}</th><th>${q2}</th></tr>
+          ${[1,2,3,4].map(n => `<tr class="h-4">
+            <td>${n <= getTeamFoulCount(side,q1) ? '×' : n}</td>
+            <td>${n <= getTeamFoulCount(side,q2) ? '×' : n}</td>
+          </tr>`).join('')}
+        </table>`;
+        return `<div class="text-center"><div class="text-[7px] font-bold border border-black mb-1 py-0.5 ${side==='B'?'bg-slate-200':''}">チーム<br>ファウル</div>${pair('1Q','2Q')}${pair('3Q','4Q')}</div>`;
+      };
+
+      let rsCols = '';
+      for (let c = 0; c < 3; c++) {
+        const start = c * 40 + 1;
+        let rows = '';
+        for (let r = 0; r < 40; r++) {
+          const n = start + r;
+          const cell = (rs, isB) => {
+            const d = rs.map[n];
+            const isEnd = Object.values(rs.periodEnds).includes(n);
+            const isFinal = state.finished && n === rs.total && n > 0;
+            const unused = state.finished && n > rs.total;
+            const bb = isFinal ? 'border-bottom:3px double #000;' : (isEnd ? 'border-bottom:2px solid #000;' : '');
+            const v = d ? (d.points === 1 ? `●` : `<span style="text-decoration:line-through;">${n}</span>`) : n;
+            const nm = d ? (d.points === 3 ? `<span style="border:1.5px solid #000;border-radius:999px;padding:0 2px;">${escapeHtml(d.num)}</span>` : escapeHtml(d.num)) : '';
+            return isB
+              ? `<td class="w-5 text-[7px] bg-slate-200 ${unused?'diag-unused':''}" style="${bb}">${v}</td><td class="w-5 text-[7px] font-bold" style="${bb}">${nm}</td>`
+              : `<td class="w-5 text-[7px] font-bold" style="${bb}">${nm}</td><td class="w-5 text-[7px] ${unused?'diag-unused':''}" style="${bb}">${v}</td>`;
+          };
+          rows += `<tr class="h-[19px]">${cell(rsA,false)}${cell(rsB,true)}</tr>`;
+        }
+        rsCols += `<table class="sheet-table"><thead><tr class="text-[7px]"><th colspan="2">A</th><th colspan="2" class="bg-slate-200">B</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      const winner = rsA.total > rsB.total ? (teamA?.name || 'チームA') : (rsB.total > rsA.total ? (teamB?.name || 'チームB') : '引き分け');
+      document.getElementById('official-sheet-content').innerHTML = `
+        <div class="text-center font-black text-sm mb-1">令和元年度 沖縄県ミニバスケットボール連盟 公認 SCORESHEET</div>
+        <div class="border-2 border-black grid grid-cols-12 text-[8px] mb-1.5">
+          <div class="col-span-6 border-r border-black flex flex-col">
+            <div class="border-b border-black p-1 font-bold flex">
+              <span class="border-r border-black pr-2 mr-2">大会名</span><span>${escapeHtml(m.tournament)}</span>
+            </div>
+            <div class="flex-1 p-1.5 flex items-center justify-around">
+              <div class="text-center">
+                <div class="text-[8px] font-bold">チームA</div>
+                <div class="border-2 border-black w-14 h-12 flex items-center justify-center text-xl font-black">${rsA.total}</div>
+                <div class="text-[7px] mt-0.5 truncate max-w-[60px]">${escapeHtml(teamA?.name || 'チーム名')}</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-4xl font-thin leading-none">{</span>
+                <div class="text-[9px] font-bold leading-snug text-center">
+                  ${getQuarterScore('A','1Q')} － ${getQuarterScore('B','1Q')}<br>
+                  ${getQuarterScore('A','2Q')} － ${getQuarterScore('B','2Q')}<br>
+                  ${getQuarterScore('A','3Q')} － ${getQuarterScore('B','3Q')}<br>
+                  ${getQuarterScore('A','4Q')} － ${getQuarterScore('B','4Q')}<br>
+                  <span class="text-[7px] font-normal">(延長)</span>
+                </div>
+                <span class="text-4xl font-thin leading-none">}</span>
+              </div>
+              <div class="text-center">
+                <div class="text-[8px] font-bold">チームB</div>
+                <div class="border-2 border-black w-14 h-12 flex items-center justify-center text-xl font-black">${rsB.total}</div>
+                <div class="text-[7px] mt-0.5 truncate max-w-[60px]">${escapeHtml(teamB?.name || 'チーム名')}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-span-6 grid grid-cols-2 text-[8px]">
+            <div class="col-span-2 border-b border-black p-1 flex justify-between">
+              <span>日付: <b>${escapeHtml(m.date)}</b></span>
+              <span>時間: <b>${escapeHtml(m.time)}</b></span>
+            </div>
+            <div class="col-span-2 border-b border-black p-1 flex justify-between">
+              <span>会場: <b>${escapeHtml(m.venue)}</b></span>
+              <span>Game No.: <b>${escapeHtml(m.gameNo)}</b></span>
+            </div>
+            <div class="border-r border-b border-black p-1">クルーチーフ<div class="font-bold">${escapeHtml(m.crewChief)}</div></div>
+            <div class="border-b border-black p-1">アンパイア<div class="font-bold">${escapeHtml(m.umpire1)}</div></div>
+            <div class="border-r border-b border-black p-1">スコアラー<div class="font-bold">${escapeHtml(m.scorer)}</div></div>
+            <div class="border-b border-black p-1">タイマー<div class="font-bold">${escapeHtml(m.timer)}</div></div>
+            <div class="border-r border-black p-1">A.スコアラー<div class="font-bold">${escapeHtml(m.aScorer)}</div></div>
+            <div class="p-1">ショットクロック<div class="font-bold">${escapeHtml(m.shotClock)}</div></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-12 gap-1">
+          <div class="col-span-6 space-y-2">${buildMiniTeam('A', teamA)}${buildMiniTeam('B', teamB)}</div>
+          <div class="col-span-1 flex flex-col justify-around py-4">${tfBox('A')}${tfBox('B')}</div>
+          <div class="col-span-5 flex flex-col gap-1.5">
+            <div>
+              <div class="text-center text-[8px] font-black border-2 border-b-0 border-black">ランニング スコア</div>
+              <div class="grid grid-cols-3 border border-black">${rsCols}</div>
+            </div>
+            <div class="border-2 border-black text-[8px]">
+              <div class="border-b border-black p-1 flex justify-between"><span>勝利チーム</span><b>${state.finished ? escapeHtml(winner) : ''}</b></div>
+              <div class="p-1 flex justify-between"><span>試合終了時間</span><b>${escapeHtml(m.endTime)}</b></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderMiniSheet() {
+      const teamA = getTeamBySide('A');
+      const teamB = getTeamBySide('B');
+      const rsA = buildRunningScoreMap('A');
+      const rsB = buildRunningScoreMap('B');
+      const m = state.meta;
+      const qNum = q => q === '1Q' ? '1' : q === '2Q' ? '2' : q === '3Q' ? '3' : q === '4Q' ? '4' : 'E';
+
+      const buildMiniTeam = (side, team) => {
+        const bg = side === 'B' ? 'bg-slate-200' : 'bg-white';
+        const tos = ['1Q','2Q','3Q','4Q','OT'].map(q => {
+          const hit = state.events.some(e => e.type === 'timeout' && e.side === side && e.quarter === q);
+          return `<td class="text-[8px] font-bold h-4">${hit ? '×' : (state.finished ? '－' : '')}</td>`;
+        }).join('');
+        let rows = '';
+        for (let i = 0; i < 15; i++) {
+          const p = team && team.players[i] ? team.players[i] : null;
+          const st = p ? getPlayerStats(side, p.num) : { fouls: [] };
+          const qCells = ['1Q','2Q','3Q','4Q'].map(q => {
+            const on = p && ((state.starters[side]||[]).includes(p.num) || state.events.some(e => e.side === side && e.num === p.num && e.quarter === q));
+            return `<td class="w-4 text-[8px]">${on ? '／' : ''}</td>`;
+          }).join('');
+          const fCells = [0,1,2,3,4].map(fi => {
+            const f = st.fouls[fi];
+            return f ? `<td class="w-5 text-[8px] font-black">${f.foulType}<sub>${qNum(f.quarter)}</sub></td>` : `<td class="w-5">${state.finished && p ? '<div class="foul-unused-line"></div>' : ''}</td>`;
+          }).join('');
+          rows += `<tr class="h-4">
+            <td class="w-4 text-[8px]">${i+1}</td>
+            <td class="w-10 text-[7px] font-mono">${p ? escapeHtml(p.lic || '') : ''}</td>
+            <td class="text-left pl-1 text-[8px] font-bold">${p ? escapeHtml(p.name) : ''}</td>
+            <td class="w-5 text-[8px] font-black">${p ? escapeHtml(p.num) : ''}</td>
+            ${qCells}${fCells}
+          </tr>`;
+        }
+        return `<div class="border-2 border-black">
+          <div class="${bg} px-1 py-0.5 text-[9px] font-black border-b border-black flex justify-between">
+            <span>チーム${side}: ${escapeHtml(team?.name || '')}</span>
+            <span>${side === 'A' ? '(白)' : '( )'}</span>
+          </div>
+          <table class="sheet-table">
+            <thead>
+              <tr class="text-[7px]"><th colspan="4" rowspan="2">選手情報</th><th colspan="4">出場時限</th><th colspan="5">タイムアウト</th></tr>
+              <tr class="text-[7px]"><th>①</th><th>②</th><th>③</th><th>④</th><th>1Q</th><th>2Q</th><th>3Q</th><th>4Q</th><th>OT</th></tr>
+              <tr><th colspan="8"></th>${tos}</tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+      };
+
+      const tfBox = (side) => {
+        const pair = (q1, q2) => `<table class="sheet-table mb-1 text-[7px]">
+          <tr class="${side==='B'?'bg-slate-200':''}"><th>${q1}</th><th>${q2}</th></tr>
+          ${[1,2,3,4].map(n => `<tr>
+            <td>${n <= getTeamFoulCount(side,q1) ? '×' : n}</td>
+            <td>${n <= getTeamFoulCount(side,q2) ? '×' : n}</td>
+          </tr>`).join('')}
+        </table>`;
+        return `<div class="text-center"><div class="text-[7px] font-bold border border-black mb-1 ${side==='B'?'bg-slate-200':''}">チーム<br>ファウル</div>${pair('1Q','2Q')}${pair('3Q','4Q')}</div>`;
+      };
+
+      let rsCols = '';
+      for (let c = 0; c < 3; c++) {
+        const start = c * 40 + 1;
+        let rows = '';
+        for (let r = 0; r < 40; r++) {
+          const n = start + r;
+          const cell = (rs, isB) => {
+            const d = rs.map[n];
+            const isEnd = Object.values(rs.periodEnds).includes(n);
+            const isFinal = state.finished && n === rs.total && n > 0;
+            const unused = state.finished && n > rs.total;
+            const bb = isFinal ? 'border-bottom:3px double #000;' : (isEnd ? 'border-bottom:2px solid #000;' : '');
+            const v = d ? (d.points === 1 ? `●` : `<span style="text-decoration:line-through;">${n}</span>`) : n;
+            const nm = d ? (d.points === 3 ? `<span style="border:1.5px solid #000;border-radius:999px;padding:0 2px;">${escapeHtml(d.num)}</span>` : escapeHtml(d.num)) : '';
+            return isB
+              ? `<td class="w-5 text-[7px] bg-slate-200 ${unused?'diag-unused':''}" style="${bb}">${v}</td><td class="w-5 text-[7px] font-bold" style="${bb}">${nm}</td>`
+              : `<td class="w-5 text-[7px] font-bold" style="${bb}">${nm}</td><td class="w-5 text-[7px] ${unused?'diag-unused':''}" style="${bb}">${v}</td>`;
+          };
+          rows += `<tr class="h-3.5">${cell(rsA,false)}${cell(rsB,true)}</tr>`;
+        }
+        rsCols += `<table class="sheet-table"><thead><tr class="text-[7px]"><th colspan="2">A</th><th colspan="2" class="bg-slate-200">B</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      const winner = rsA.total > rsB.total ? (teamA?.name || 'チームA') : (rsB.total > rsA.total ? (teamB?.name || 'チームB') : '引き分け');
+      document.getElementById('official-sheet-content').innerHTML = `
+        <div class="text-center font-black text-sm mb-1">MINI-BASKETBALL OFFICIAL SCORESHEET</div>
+        <div class="border-2 border-black grid grid-cols-12 text-[8px] mb-1.5">
+          <div class="col-span-6 border-r border-black p-1">
+            <div class="font-bold mb-1">大会名: ${escapeHtml(m.tournament)}</div>
+            <div class="flex items-center justify-around">
+              <div class="text-center"><div class="text-[7px]">チームA</div><div class="border-2 border-black w-12 h-10 flex items-center justify-center text-lg font-black">${rsA.total}</div></div>
+              <div class="text-[8px] leading-tight text-center">
+                ${getQuarterScore('A','1Q')} － ${getQuarterScore('B','1Q')}<br>
+                ${getQuarterScore('A','2Q')} － ${getQuarterScore('B','2Q')}<br>
+                ${getQuarterScore('A','3Q')} － ${getQuarterScore('B','3Q')}<br>
+                ${getQuarterScore('A','4Q')} － ${getQuarterScore('B','4Q')}<br>
+                (延長)
+              </div>
+              <div class="text-center"><div class="text-[7px]">チームB</div><div class="border-2 border-black w-12 h-10 flex items-center justify-center text-lg font-black">${rsB.total}</div></div>
+            </div>
+          </div>
+          <div class="col-span-6 p-1 space-y-0.5">
+            <div>日付: ${escapeHtml(m.date)} / 時間: ${escapeHtml(m.time)}</div>
+            <div>会場: ${escapeHtml(m.venue)} / Game No.: ${escapeHtml(m.gameNo)}</div>
+            <div>クルーチーフ: ${escapeHtml(m.crewChief)} / アンパイア: ${escapeHtml(m.umpire1)}</div>
+            <div>スコアラー: ${escapeHtml(m.scorer)} / タイマー: ${escapeHtml(m.timer)}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-12 gap-1">
+          <div class="col-span-6 space-y-2">${buildMiniTeam('A', teamA)}${buildMiniTeam('B', teamB)}</div>
+          <div class="col-span-1 flex flex-col justify-around py-2">${tfBox('A')}${tfBox('B')}</div>
+          <div class="col-span-5 flex flex-col justify-between gap-1">
+            <div>
+              <div class="text-center text-[8px] font-black border-2 border-b-0 border-black">ランニング スコア</div>
+              <div class="grid grid-cols-3 border border-black">${rsCols}</div>
+            </div>
+            <div class="border-2 border-black p-1 text-[8px]">
+              <div>勝利チーム: <b>${state.finished ? escapeHtml(winner) : ''}</b></div>
+              <div>試合終了時間: <b>${escapeHtml(m.endTime)}</b></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    loadState();
+    renderInputView();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
